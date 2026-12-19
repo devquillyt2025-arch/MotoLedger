@@ -9,6 +9,7 @@ import { tankLitresFor } from "@/lib/bike-specs";
 import { CATEGORY_SUGGESTIONS, FUEL_PRICE_PER_LITRE } from "@/lib/constants";
 import { todayIST } from "@/lib/format";
 import { sendJson } from "@/lib/client";
+import { SHEET, SHEET_HEADER, useScrollLock } from "./Modal";
 import { useProfiles } from "./Profiles";
 import DeleteEntryDialog from "./DeleteEntryDialog";
 
@@ -51,6 +52,7 @@ export function AddEntryProvider({ meta, children }: { meta: EntryMeta; children
   useEffect(() => {
     if (open) amountRef.current?.focus();
   }, [open]);
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -113,9 +115,9 @@ export function AddEntryProvider({ meta, children }: { meta: EntryMeta; children
             key={editing?.id ?? "new"}
             onSubmit={onSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="card max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-b-none border-zinc-700 bg-zinc-900 p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] sm:rounded-2xl sm:pb-5"
+            className={SHEET}
           >
-            <div className="mb-4 flex items-center justify-between">
+            <div className={SHEET_HEADER}>
               <h2 className="text-lg font-bold">
                 {editing ? "Edit" : "New"} {label} {!editing || editing.type === type ? <span className="text-zinc-500">#{seq}</span> : null}
               </h2>

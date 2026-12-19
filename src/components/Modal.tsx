@@ -3,6 +3,26 @@
 import { AlertTriangle, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+// Shared between stacked dialogs so closing a confirm doesn't unlock the sheet still open underneath.
+let locks = 0;
+
+/** Stops the page behind a dialog from scrolling (phones otherwise chain the sheet's scroll into it). */
+export function useScrollLock(active = true) {
+  useEffect(() => {
+    if (!active) return;
+    const root = document.documentElement;
+    if (locks++ === 0) root.style.overflow = "hidden";
+    return () => {
+      if (--locks === 0) root.style.overflow = "";
+    };
+  }, [active]);
+}
+
+/** Pinned while a tall sheet scrolls, so the title and close button stay reachable. */
+export const SHEET_HEADER = "sticky -top-5 z-10 -mx-5 -mt-5 mb-1 flex items-center justify-between gap-3 bg-zinc-900 px-5 pb-3 pt-5";
+export const SHEET =
+  "card max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-b-none border-zinc-700 bg-zinc-900 p-5 text-left pb-[calc(env(safe-area-inset-bottom)+1.25rem)] sm:rounded-2xl sm:pb-5";
+
 /** Centered dialog on desktop, bottom sheet on phones. Closes on backdrop tap or Escape. */
 export function Modal({
   title,
@@ -16,6 +36,7 @@ export function Modal({
   z?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  useScrollLock();
 
   useEffect(() => {
     // Only the topmost dialog answers Escape, so a confirm over an edit sheet closes just the confirm.
@@ -35,9 +56,9 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className="card max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-b-none border-zinc-700 bg-zinc-900 p-5 text-left pb-[calc(env(safe-area-inset-bottom)+1.25rem)] sm:rounded-2xl sm:pb-5"
+        className={SHEET}
       >
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className={SHEET_HEADER}>
           <h2 className="text-lg font-bold">{title}</h2>
           <button type="button" onClick={onClose} className="text-zinc-500 hover:text-zinc-300" aria-label="Close">
             <X className="h-5 w-5" />
